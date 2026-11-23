@@ -3,6 +3,7 @@ DirectoryIndex index.php index.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^android(/|$) - [F,L]
     RewriteRule ^alumnos/?$ alumnos.php [L,QSA]
 </IfModule>
 

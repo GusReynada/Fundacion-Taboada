@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fundación Taboada</string>
+    <string name="error_icon_desc">Sin conexión</string>
+    <string name="error_offline_title">Sin conexión a internet</string>
+    <string name="error_offline_message">No se pudo cargar el panel de Fundación Taboada. Verifica tu conexión e inténtalo nuevamente.</string>
+    <string name="error_server_title">Servicio temporalmente no disponible</string>
+    <string name="error_server_message">El servidor devolvió un error (%1$d). Intenta recargar en unos segundos.</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="file_chooser_title">Seleccionar fotografía</string>
+    <string name="error_no_file_picker">No se encontró una aplicación para seleccionar archivos.</string>
+    <string name="error_no_external_app">No se encontró una aplicación para abrir este enlace.</string>
+</resources>

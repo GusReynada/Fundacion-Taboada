@@ -11,3 +11,18 @@ uploads/fotos/*
 *.log
 .DS_Store
 Thumbs.db
+
+# Archivos generados por Android Studio / Gradle
+android/.gradle/
+android/.idea/
+android/.cxx/
+android/build/
+android/app/build/
+android/captures/
+android/local.properties
+android/*.iml
+android/app/*.iml
+android/*.jks
+android/*.keystore
+android/app/*.jks
+android/app/*.keystore

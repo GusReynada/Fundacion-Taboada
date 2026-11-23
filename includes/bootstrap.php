@@ -81,6 +81,34 @@ function sendSecurityHeaders(): void
 }
 
 /**
+ * Evita que navegadores o WebView mantengan HTML desactualizado tras despliegues.
+ */
+function sendNoCacheHeaders(): void
+{
+    if (headers_sent() || PHP_SAPI === 'cli') {
+        return;
+    }
+
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
+
+/**
+ * Genera la URL de un asset estático con parámetro de versión basado en filemtime
+ * para invalidar caché automáticamente en navegadores y WebView tras cada despliegue.
+ */
+function assetUrl(string $relativePath): string
+{
+    $normalized = ltrim($relativePath, '/');
+    $fullPath = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $normalized);
+    $version = is_file($fullPath) ? (string) filemtime($fullPath) : '1';
+    $baseUrl = getBaseUrlPath();
+
+    return $baseUrl . '/' . $normalized . '?v=' . rawurlencode($version);
+}
+
+/**
  * Obtiene o genera el token CSRF almacenado en sesión.
  */
 function getCsrfToken(): string

@@ -8,6 +8,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
 sendSecurityHeaders();
+sendNoCacheHeaders();
 
 $baseUrl = getBaseUrlPath();
 $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
@@ -173,8 +174,8 @@ if (!function_exists('buildAlumnosPageUrl')) {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e($baseUrl . '/assets/css/styles.css') ?>">
-    <link rel="stylesheet" href="<?= e($baseUrl . '/assets/css/alumnos.css') ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('assets/css/styles.css')) ?>">
+    <link rel="stylesheet" href="<?= e(assetUrl('assets/css/alumnos.css')) ?>">
 </head>
 <body>
     <?php if (!$isAuthenticated): ?>
@@ -487,6 +488,6 @@ if (!function_exists('buildAlumnosPageUrl')) {
         </div>
     <?php endif; ?>
 
-    <script src="<?= e($baseUrl . '/assets/js/alumnos.js') ?>" defer></script>
+    <script src="<?= e(assetUrl('assets/js/alumnos.js')) ?>" defer></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/includes/bootstrap.php';
 
 sendSecurityHeaders();
+sendNoCacheHeaders();
 
 $csrfToken = getCsrfToken();
 $flash = $_SESSION['form_flash'] ?? null;
@@ -31,7 +32,7 @@ $maxPhotoMb = (int) round(MAX_PHOTO_SIZE_BYTES / (1024 * 1024));
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="<?= e(assetUrl('assets/css/styles.css')) ?>">
 </head>
 <body>
     <div class="page-wrapper">
@@ -245,6 +246,6 @@ $maxPhotoMb = (int) round(MAX_PHOTO_SIZE_BYTES / (1024 * 1024));
         </main>
     </div>
 
-    <script src="assets/js/app.js" defer></script>
+    <script src="<?= e(assetUrl('assets/js/app.js')) ?>" defer></script>
 </body>
 </html>
