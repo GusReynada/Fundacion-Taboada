@@ -455,6 +455,30 @@ if (!function_exists('buildAlumnosPageUrl')) {
                         <span class="modal-badge" id="modalIdBadge">Registro</span>
                         <h2 class="modal-name" id="modalNombre"></h2>
 
+                        <div class="modal-quick-actions" id="modalQuickActions">
+                            <a
+                                id="modalGmailBtn"
+                                class="modal-action-btn modal-action-btn--gmail"
+                                href="#"
+                            >
+                                <svg class="modal-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="5" width="18" height="14" rx="2" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
+                                </svg>
+                                <span>Gmail</span>
+                            </a>
+                            <a
+                                id="modalWhatsappBtn"
+                                class="modal-action-btn modal-action-btn--whatsapp"
+                                href="#"
+                            >
+                                <svg class="modal-action-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <path d="M12.04 2C6.51 2 2.02 6.48 2.02 12.01c0 1.76.46 3.48 1.34 5L2 22l5.12-1.34a9.97 9.97 0 0 0 4.92 1.29h.01c5.52 0 10-4.48 10-10.01C22.05 6.48 17.56 2 12.04 2Zm5.82 14.16c-.25.7-1.45 1.34-2 1.42-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.98-1.28-4.92-4.29-5.07-4.49-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.85 2.07.92 2.22.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.18.3.78 1.29 1.68 2.09 1.15 1.03 2.13 1.35 2.43 1.5.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.08.12.08.7-.17 1.4Z" />
+                                </svg>
+                                <span>WhatsApp</span>
+                            </a>
+                        </div>
+
                         <dl class="modal-details">
                             <div class="modal-detail-item">
                                 <dt>Carrera</dt>

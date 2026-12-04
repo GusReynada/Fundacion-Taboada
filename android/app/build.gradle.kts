@@ -10,8 +10,8 @@ android {
         applicationId = "org.fundaciontaboada.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
 
         // URLs del sitio desplegado en Hostinger.
         // Si algún día cambias de dominio, edita estas líneas y vuelve a generar el APK.

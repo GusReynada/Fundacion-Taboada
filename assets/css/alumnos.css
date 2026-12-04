@@ -560,12 +560,74 @@
 }
 
 .modal-name {
-    margin: 0 0 20px;
+    margin: 0 0 14px;
     padding-right: 32px;
     font-size: 1.45rem;
     font-weight: 700;
     color: var(--text-primary);
     line-height: 1.25;
+}
+
+.modal-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 10px;
+    margin: 0 0 20px;
+}
+
+.modal-quick-actions[hidden] {
+    display: none;
+}
+
+.modal-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 9px 14px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.modal-action-btn[hidden] {
+    display: none;
+}
+
+.modal-action-btn:active {
+    transform: scale(0.98);
+}
+
+.modal-action-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.modal-action-btn--gmail {
+    color: #b91c1c;
+    background-color: #fef2f2;
+    border-color: #fecaca;
+}
+
+.modal-action-btn--gmail:hover {
+    background-color: #fee2e2;
+    border-color: #fca5a5;
+}
+
+.modal-action-btn--whatsapp {
+    color: #15803d;
+    background-color: #f0fdf4;
+    border-color: #bbf7d0;
+}
+
+.modal-action-btn--whatsapp:hover {
+    background-color: #dcfce7;
+    border-color: #86efac;
 }
 
 .modal-details {

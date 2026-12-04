@@ -200,7 +200,17 @@ class MainActivity : AppCompatActivity() {
                 val uri = request?.url ?: return false
                 val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return false
 
-                if (scheme == "mailto" || scheme == "tel" || scheme == "sms" || scheme == "whatsapp") {
+                if (scheme == "mailto") {
+                    openMailInGmail(uri)
+                    return true
+                }
+
+                if (scheme == "whatsapp") {
+                    openWhatsAppUri(uri)
+                    return true
+                }
+
+                if (scheme == "tel" || scheme == "sms") {
                     openExternalUri(uri)
                     return true
                 }
@@ -214,6 +224,10 @@ class MainActivity : AppCompatActivity() {
                             return true
                         }
                         return false
+                    }
+                    if (host == "wa.me" || host == "api.whatsapp.com") {
+                        openWhatsAppHttpUri(uri)
+                        return true
                     }
                     openExternalUri(uri)
                     return true
@@ -369,11 +383,81 @@ class MainActivity : AppCompatActivity() {
         webView.visibility = View.VISIBLE
     }
 
-    private fun openExternalUri(uri: Uri) {
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        try {
+    private fun openMailInGmail(uri: Uri) {
+        val sendTo = Intent(Intent.ACTION_SENDTO, uri)
+        if (tryStartWithPackages(sendTo, listOf("com.google.android.gm"))) {
+            return
+        }
+        if (tryStartActivity(Intent(Intent.ACTION_SENDTO, uri))) {
+            return
+        }
+        openExternalUri(uri)
+    }
+
+    private fun openWhatsAppHttpUri(uri: Uri) {
+        val host = uri.host?.lowercase(Locale.ROOT)
+        val rawPhone = when (host) {
+            "wa.me" -> uri.pathSegments.firstOrNull()
+            "api.whatsapp.com" -> uri.getQueryParameter("phone")
+            else -> null
+        }
+        val phone = rawPhone?.filter { it.isDigit() }
+        if (phone.isNullOrBlank()) {
+            openExternalUri(uri)
+            return
+        }
+
+        val whatsappUri = Uri.Builder()
+            .scheme("whatsapp")
+            .authority("send")
+            .appendQueryParameter("phone", phone)
+            .apply {
+                val text = uri.getQueryParameter("text")
+                if (!text.isNullOrBlank()) {
+                    appendQueryParameter("text", text)
+                }
+            }
+            .build()
+
+        openWhatsAppUri(whatsappUri, fallbackWebUri = uri)
+    }
+
+    private fun openWhatsAppUri(whatsappUri: Uri, fallbackWebUri: Uri? = null) {
+        val intent = Intent(Intent.ACTION_VIEW, whatsappUri)
+        if (tryStartWithPackages(intent, listOf("com.whatsapp", "com.whatsapp.w4b"))) {
+            return
+        }
+        if (tryStartActivity(Intent(Intent.ACTION_VIEW, whatsappUri))) {
+            return
+        }
+        if (fallbackWebUri != null) {
+            openExternalUri(fallbackWebUri)
+            return
+        }
+        Toast.makeText(this, R.string.error_no_external_app, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun tryStartWithPackages(baseIntent: Intent, packages: List<String>): Boolean {
+        for (pkg in packages) {
+            val targeted = Intent(baseIntent).setPackage(pkg)
+            if (tryStartActivity(targeted)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun tryStartActivity(intent: Intent): Boolean {
+        return try {
             startActivity(intent)
+            true
         } catch (_: ActivityNotFoundException) {
+            false
+        }
+    }
+
+    private fun openExternalUri(uri: Uri) {
+        if (!tryStartActivity(Intent(Intent.ACTION_VIEW, uri))) {
             Toast.makeText(this, R.string.error_no_external_app, Toast.LENGTH_SHORT).show()
         }
     }

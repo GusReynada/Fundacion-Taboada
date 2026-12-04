@@ -37,6 +37,7 @@ Si algún día cambias de dominio en Hostinger, edita `APP_BASE_URL`, `APP_START
 - Deslizar hacia abajo (*pull-to-refresh*) para forzar recarga sin caché.
 - Botón *Atrás* inteligente: cierra primero el modal de detalle del alumno si está abierto, luego navega en el historial y finalmente sale de la app.
 - Enlaces `mailto:` y `tel:` del modal abren las apps nativas de correo y llamadas del teléfono.
+- Botones directos en la ficha del alumno para enviar correo en Gmail (`aloCorreo`) o mensaje directo en WhatsApp (`aloTelefono`).
 - Selector nativo de cámara y galería listo para campos `<input type="file">`.
 - Pantalla nativa amigable cuando no hay conexión a internet con botón **Reintentar**.
 - Notificaciones en segundo plano (`WorkManager`): aviso de nuevos registros y recordatorio diario desde 3 días antes del cumpleaños de cada alumno.

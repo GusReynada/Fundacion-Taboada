@@ -22,6 +22,9 @@
     const modalFooterCloseBtn = document.getElementById('modalFooterCloseBtn');
     const modalIdBadge = document.getElementById('modalIdBadge');
     const modalNombre = document.getElementById('modalNombre');
+    const modalQuickActions = document.getElementById('modalQuickActions');
+    const modalGmailBtn = document.getElementById('modalGmailBtn');
+    const modalWhatsappBtn = document.getElementById('modalWhatsappBtn');
     const modalCarrera = document.getElementById('modalCarrera');
     const modalUniversidad = document.getElementById('modalUniversidad');
     const modalCorreo = document.getElementById('modalCorreo');
@@ -31,8 +34,23 @@
     const modalPhotoLoader = document.getElementById('modalPhotoLoader');
     const modalPhotoError = document.getElementById('modalPhotoError');
 
+    const isAndroidApp = /FundacionTaboadaApp/i.test(navigator.userAgent || '');
+
     let lastFocusedCard = null;
     let activeLoadToken = 0;
+
+    function buildWhatsAppNumber(rawPhone) {
+        const trimmed = (rawPhone || '').trim();
+        let digits = trimmed.replace(/\D+/g, '').replace(/^00/, '');
+        if (!digits) {
+            return '';
+        }
+        // Números locales de 10 dígitos sin lada internacional (México +52)
+        if (!trimmed.startsWith('+') && digits.length === 10) {
+            digits = `52${digits}`;
+        }
+        return digits;
+    }
 
     function openModalFromCard(card) {
         lastFocusedCard = card;
@@ -43,8 +61,8 @@
         const nombre = card.dataset.nombre || '';
         const carrera = card.dataset.carrera || '';
         const universidad = card.dataset.universidad || '';
-        const correo = card.dataset.correo || '';
-        const telefono = card.dataset.telefono || '';
+        const correo = (card.dataset.correo || '').trim();
+        const telefono = (card.dataset.telefono || '').trim();
         const nacimiento = card.dataset.nacimiento || '';
         const fullPhotoUrl = card.dataset.fotoFull || '';
 
@@ -59,6 +77,26 @@
 
         modalTelefono.textContent = telefono;
         modalTelefono.href = telefono ? `tel:${telefono.replace(/[^+\d]/g, '')}` : '#';
+
+        const waNumber = buildWhatsAppNumber(telefono);
+        if (modalGmailBtn) {
+            modalGmailBtn.hidden = !correo;
+            modalGmailBtn.href = correo ? `mailto:${correo}` : '#';
+        }
+        if (modalWhatsappBtn) {
+            modalWhatsappBtn.hidden = !waNumber;
+            modalWhatsappBtn.href = waNumber ? `https://wa.me/${waNumber}` : '#';
+            if (!isAndroidApp && waNumber) {
+                modalWhatsappBtn.target = '_blank';
+                modalWhatsappBtn.rel = 'noopener noreferrer';
+            } else {
+                modalWhatsappBtn.removeAttribute('target');
+                modalWhatsappBtn.removeAttribute('rel');
+            }
+        }
+        if (modalQuickActions) {
+            modalQuickActions.hidden = !correo && !waNumber;
+        }
 
         // Cargar aloFoto original solo al abrir el modal
         modalFoto.hidden = true;
