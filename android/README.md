@@ -6,8 +6,9 @@ Proyecto nativo de **Android Studio (Kotlin + WebView)** que envuelve el panel p
 
 - **Inicio:** `https://lavender-whale-652402.hostingersite.com/alumnos`
 - **Dominio base:** `https://lavender-whale-652402.hostingersite.com`
+- **Sincronización de avisos:** `https://lavender-whale-652402.hostingersite.com/notificaciones.php`
 
-Si algún día cambias de dominio en Hostinger, edita `APP_BASE_URL` y `APP_START_URL` en `app/build.gradle.kts` y vuelve a generar el APK.
+Si algún día cambias de dominio en Hostinger, edita `APP_BASE_URL`, `APP_START_URL` y `APP_NOTIFICATIONS_URL` en `app/build.gradle.kts` y vuelve a generar el APK.
 
 ## Cómo funciona la actualización automática en los celulares
 
@@ -38,3 +39,4 @@ Si algún día cambias de dominio en Hostinger, edita `APP_BASE_URL` y `APP_STAR
 - Enlaces `mailto:` y `tel:` del modal abren las apps nativas de correo y llamadas del teléfono.
 - Selector nativo de cámara y galería listo para campos `<input type="file">`.
 - Pantalla nativa amigable cuando no hay conexión a internet con botón **Reintentar**.
+- Notificaciones en segundo plano (`WorkManager`): aviso de nuevos registros y recordatorio diario desde 3 días antes del cumpleaños de cada alumno.

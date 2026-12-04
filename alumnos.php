@@ -29,6 +29,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 
     if ($action === 'logout') {
         unset($_SESSION['alumnos_authenticated']);
+        $_SESSION['alumnos_logged_out'] = true;
         header('Location: ' . $selfUrl, true, 303);
         exit;
     }
@@ -44,7 +45,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         if (verifyAdminPassword($password)) {
             session_regenerate_id(true);
             $_SESSION['alumnos_authenticated'] = true;
-            unset($_SESSION['alumnos_auth_error']);
+            unset($_SESSION['alumnos_auth_error'], $_SESSION['alumnos_logged_out']);
             header('Location: ' . $selfUrl, true, 303);
             exit;
         }

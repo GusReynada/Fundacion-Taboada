@@ -20,6 +20,7 @@ Sitio web de formulario único en **HTML5, CSS3, JavaScript y PHP (PDO) + MySQL*
 ├── index.php                  # Formulario de registro
 ├── alumnos.php                # Vista privada de cards y modal (/alumnos)
 ├── foto.php                   # Entrega protegida de aloFotoMiniatura y aloFoto
+├── notificaciones.php         # Endpoint JSON protegido para avisos y cumpleaños en Android
 ├── procesar.php               # Endpoint POST: valida datos, guarda foto y registra en MySQL
 ├── assets/
 │   ├── css/styles.css         # Estilos base y del formulario

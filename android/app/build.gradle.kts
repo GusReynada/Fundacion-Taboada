@@ -14,7 +14,7 @@ android {
         versionName = "1.0.0"
 
         // URLs del sitio desplegado en Hostinger.
-        // Si algún día cambias de dominio, solo edita estas dos líneas y genera el APK.
+        // Si algún día cambias de dominio, edita estas líneas y vuelve a generar el APK.
         buildConfigField(
             "String",
             "APP_BASE_URL",
@@ -24,6 +24,11 @@ android {
             "String",
             "APP_START_URL",
             "\"https://lavender-whale-652402.hostingersite.com/alumnos\""
+        )
+        buildConfigField(
+            "String",
+            "APP_NOTIFICATIONS_URL",
+            "\"https://lavender-whale-652402.hostingersite.com/notificaciones.php\""
         )
     }
 
@@ -58,4 +63,5 @@ dependencies {
     implementation(libs.material)
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.work.runtime.ktx)
 }

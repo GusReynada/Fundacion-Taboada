@@ -1,11 +1,14 @@
 package org.fundaciontaboada.app
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.View
@@ -29,6 +32,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -37,6 +41,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
@@ -56,6 +61,20 @@ class MainActivity : AppCompatActivity() {
 
     private val allowedHost: String? by lazy {
         Uri.parse(BuildConfig.APP_BASE_URL).host?.lowercase(Locale.ROOT)
+    }
+
+    private val networkExecutor = Executors.newSingleThreadExecutor()
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            networkExecutor.execute {
+                NotificationSyncManager.syncNow(applicationContext, isForeground = true)
+            }
+        } else {
+            Toast.makeText(this, R.string.notif_permission_denied, Toast.LENGTH_LONG).show()
+        }
     }
 
     private val fileChooserLauncher = registerForActivityResult(
@@ -89,13 +108,27 @@ class MainActivity : AppCompatActivity() {
         configureWebView()
         configureBackNavigation()
 
+        NotificationHelper.createNotificationChannels(this)
+        val initialTargetUrl = extractTargetUrlFromIntent(intent)
+
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
+            if (initialTargetUrl != null) {
+                loadUrlFresh(initialTargetUrl)
+            }
         } else {
             // Limpia caché HTTP en disco al abrir en frío (conservando cookies de sesión)
             // para reflejar de inmediato cualquier despliegue nuevo en Hostinger.
             webView.clearCache(false)
-            loadUrlFresh(BuildConfig.APP_START_URL)
+            loadUrlFresh(initialTargetUrl ?: BuildConfig.APP_START_URL)
+        }
+
+        if (NotificationPrefs.hasAuthToken(this)) {
+            requestNotificationPermissionIfNeeded()
+            NotificationSyncManager.schedulePeriodicSync(this)
+            networkExecutor.execute {
+                NotificationSyncManager.syncNow(applicationContext, isForeground = true)
+            }
         }
     }
 
@@ -206,6 +239,7 @@ class MainActivity : AppCompatActivity() {
                 CookieManager.getInstance().flush()
                 if (!hasMainFrameError) {
                     webView.visibility = View.VISIBLE
+                    syncNotificationTokenForUrl(url)
                 }
             }
 
@@ -419,6 +453,68 @@ class MainActivity : AppCompatActivity() {
         return null
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractTargetUrlFromIntent(intent)?.let { targetUrl ->
+            loadUrlFresh(targetUrl)
+        }
+    }
+
+    private fun isAllowedWebUrl(url: String?): Boolean {
+        if (url.isNullOrBlank()) {
+            return false
+        }
+        val uri = url.toUri()
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)
+        val host = uri.host?.lowercase(Locale.ROOT)
+        return (scheme == "https" || scheme == "http") && host != null && host == allowedHost
+    }
+
+    private fun extractTargetUrlFromIntent(intent: Intent?): String? {
+        val rawUrl = intent?.getStringExtra(NotificationHelper.EXTRA_TARGET_URL) ?: return null
+        val uri = rawUrl.toUri()
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)
+        val host = uri.host?.lowercase(Locale.ROOT)
+        return if (scheme == "https" && host != null && host == allowedHost) rawUrl else null
+    }
+
+    private fun syncNotificationTokenForUrl(url: String?) {
+        if (!isAllowedWebUrl(url)) {
+            return
+        }
+        val cookies = CookieManager.getInstance().getCookie(url).orEmpty()
+        networkExecutor.execute {
+            val authenticated = NotificationSyncManager.refreshAuthTokenFromWebView(
+                applicationContext,
+                cookies
+            )
+            if (authenticated && !isFinishing && !isDestroyed) {
+                runOnUiThread { requestNotificationPermissionIfNeeded() }
+            }
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            return
+        }
+
+        if (!NotificationPrefs.wasPermissionPrompted(this) ||
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        ) {
+            NotificationPrefs.markPermissionPrompted(this)
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
@@ -430,6 +526,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        networkExecutor.shutdown()
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
         webView.stopLoading()

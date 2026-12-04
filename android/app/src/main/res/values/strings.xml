@@ -10,4 +10,13 @@
     <string name="file_chooser_title">Seleccionar fotografía</string>
     <string name="error_no_file_picker">No se encontró una aplicación para seleccionar archivos.</string>
     <string name="error_no_external_app">No se encontró una aplicación para abrir este enlace.</string>
+    <string name="notif_channel_birthdays_name">Cumpleaños de alumnos</string>
+    <string name="notif_channel_birthdays_desc">Recordatorios diarios 3 días antes del cumpleaños de un alumno.</string>
+    <string name="notif_channel_registrations_name">Nuevos registros</string>
+    <string name="notif_channel_registrations_desc">Avisos cuando un alumno completa el formulario de registro.</string>
+    <string name="notif_birthday_title">Recordatorio de cumpleaños</string>
+    <string name="notif_birthday_body">El día %1$s es el cumpleaños de %2$s</string>
+    <string name="notif_new_registration_title">Nuevo registro de alumno</string>
+    <string name="notif_new_registration_body">%1$s se ha registrado (%2$s)</string>
+    <string name="notif_permission_denied">Activa los permisos de notificación en Ajustes para recibir avisos de cumpleaños y nuevos registros.</string>
 </resources>
